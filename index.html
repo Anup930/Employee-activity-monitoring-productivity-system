@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employee Monitoring System — Execution Plan</title>
+<style>
+  :root{
+    --bg: #0B0F14;
+    --panel: #121820;
+    --panel-2: #171F29;
+    --line: #263140;
+    --text: #E7ECF2;
+    --text-dim: #8B98A8;
+    --teal: #2DD4A7;
+    --teal-dim: #17654F;
+    --amber: #F2A93C;
+    --amber-dim: #7A5518;
+    --coral: #E8593C;
+    --mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    padding: 0 0 80px;
+  }
+
+  a{color:inherit;}
+
+  /* ---------- Header ---------- */
+  header{
+    padding: 56px 24px 40px;
+    max-width: 980px;
+    margin: 0 auto;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow{
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--teal);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  h1{
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    max-width: 720px;
+  }
+
+  .sub{
+    margin-top: 14px;
+    color: var(--text-dim);
+    max-width: 640px;
+    font-size: 15px;
+  }
+
+  .meta-row{
+    display:flex;
+    gap: 28px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item{
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .meta-item b{
+    display:block;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  /* ---------- Rail / phases ---------- */
+  .rail{
+    max-width: 980px;
+    margin: 40px auto 0;
+    padding: 0 24px;
+  }
+
+  .rail-label{
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .phases{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    position: relative;
+  }
+
+  .phases::before{
+    content:"";
+    position:absolute;
+    top: 17px;
+    left: 6%;
+    right: 6%;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .phase{
+    text-align:center;
+    padding: 0 8px;
+    position: relative;
+  }
+
+  .phase .dot{
+    width: 10px; height:10px;
+    border-radius:50%;
+    background: var(--panel-2);
+    border: 1px solid var(--teal);
+    margin: 12px auto;
+    position:relative;
+    z-index:1;
+  }
+
+  .phase .tag{
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--teal);
+  }
+
+  .phase .name{
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* ---------- Module grid ---------- */
+  .grid-wrap{
+    max-width: 980px;
+    margin: 56px auto 0;
+    padding: 0 24px;
+  }
+
+  .grid-label{
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  @media (max-width: 720px){
+    .grid{ grid-template-columns: repeat(2, 1fr); }
+    .phases{ grid-template-columns: repeat(2, 1fr); row-gap: 24px; }
+    .phases::before{ display:none; }
+  }
+  @media (max-width: 480px){
+    .grid{ grid-template-columns: 1fr; }
+  }
+
+  .card{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    position: relative;
+  }
+
+  .card:hover{
+    border-color: var(--teal-dim);
+    background: var(--panel-2);
+    transform: translateY(-2px);
+  }
+
+  .card:focus-visible{
+    outline: 2px solid var(--teal);
+    outline-offset: 2px;
+  }
+
+  .card.open{
+    border-color: var(--teal);
+  }
+
+  .card .num{
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .card .title{
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  .card .phase-badge{
+    display:inline-block;
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  .badge-p1{ background: rgba(45,212,167,0.12); color: var(--teal); }
+  .badge-p2{ background: rgba(242,169,60,0.12); color: var(--amber); }
+  .badge-p3{ background: rgba(232,89,60,0.12); color: var(--coral); }
+  .badge-p4{ background: rgba(139,152,168,0.14); color: var(--text-dim); }
+
+  .card .expand-hint{
+    position:absolute;
+    top: 18px; right: 16px;
+    font-size: 16px;
+    color: var(--text-dim);
+    transition: transform 0.15s ease;
+  }
+
+  .card.open .expand-hint{ transform: rotate(45deg); color: var(--teal); }
+
+  /* ---------- Detail panel ---------- */
+  .detail{
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    grid-column: 1 / -1;
+    background: var(--panel-2);
+    border: 1px solid var(--teal-dim);
+    border-radius: 10px;
+    margin-top: -4px;
+  }
+
+  .detail.open{
+    max-height: 900px;
+    transition: max-height 0.45s ease;
+  }
+
+  .detail-inner{
+    padding: 24px;
+  }
+
+  .detail-inner h3{
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .detail-inner .stack{
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--teal);
+    margin-bottom: 16px;
+  }
+
+  .detail-inner .block{
+    margin-bottom: 16px;
+  }
+
+  .detail-inner .block:last-child{ margin-bottom:0; }
+
+  .detail-inner .block-label{
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  .detail-inner ul{
+    padding-left: 18px;
+  }
+
+  .detail-inner li{
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .detail-inner p{
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  /* ---------- Footer ---------- */
+  footer{
+    max-width: 980px;
+    margin: 64px auto 0;
+    padding: 24px 24px 0;
+    border-top: 1px solid var(--line);
+    color: var(--text-dim);
+    font-size: 13px;
+    font-family: var(--mono);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .card, .detail, .card .expand-hint{ transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Gretex Group &middot; IT internal tooling proposal</div>
+  <h1>Employee activity monitoring &amp; productivity system</h1>
+  <p class="sub">Click any module below to see exactly how it will be built — the stack, the approach, and what ships in which phase.</p>
+  <div class="meta-row">
+    <div class="meta-item">Base stack<b>FastAPI + PostgreSQL + Rust agent</b></div>
+    <div class="meta-item">Deployment<b>Docker on Hetzner / Oracle Cloud</b></div>
+    <div class="meta-item">Scale target<b>10,000+ employees</b></div>
+  </div>
+</header>
+
+<div class="rail">
+  <div class="rail-label">Rollout phases</div>
+  <div class="phases">
+    <div class="phase"><div class="dot"></div><div class="tag">Phase 1</div><div class="name">Attendance + idle</div></div>
+    <div class="phase"><div class="dot"></div><div class="tag">Phase 2</div><div class="name">Screenshots + reports</div></div>
+    <div class="phase"><div class="dot"></div><div class="tag">Phase 3</div><div class="name">AI score + roles</div></div>
+    <div class="phase"><div class="dot"></div><div class="tag">Phase 4</div><div class="name">Enterprise + remote</div></div>
+  </div>
+</div>
+
+<div class="grid-wrap">
+  <div class="grid-label">Modules — click to expand</div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<footer>
+  Prepared for internal review &middot; Gretex Group IT
+</footer>
+
+<script>
+const MODULES = [
+  {
+    id: "01",
+    title: "Desktop agent",
+    phase: 1,
+    stack: "Rust, auto-start service, local SQLite queue",
+    approach: [
+      "Build a lightweight background service in Rust that starts on boot and runs silently on Windows and macOS.",
+      "It talks to the backend over HTTPS. If the network is down it queues events locally in SQLite and syncs when back online.",
+      "Signed auto-update mechanism so we can push fixes without manual reinstalls across all machines."
+    ],
+    deliverable: "A single installer (.msi / .pkg) IT can push via existing device management."
+  },
+  {
+    id: "02",
+    title: "Authentication",
+    phase: 1,
+    stack: "JWT, device fingerprinting",
+    approach: [
+      "Employees log in once with their company email; the agent registers the device against their account.",
+      "JWT access + refresh tokens so the agent can run for weeks without re-prompting login.",
+      "One device per employee by default, with an admin override for shared machines."
+    ],
+    deliverable: "Login screen on first agent launch + device registry visible to admins."
+  },
+  {
+    id: "03",
+    title: "Attendance",
+    phase: 1,
+    stack: "Agent event hooks + PostgreSQL",
+    approach: [
+      "Agent detects login, logout, sleep/wake, and screen lock/unlock as system events and timestamps each.",
+      "Backend rolls these events into daily working-hour totals automatically — same logic already used in your existing attendance app, just fed by agent data instead of manual xlsx uploads.",
+      "HR still gets a manual override screen for edge cases (forgot to log out, remote sync gap, etc.)."
+    ],
+    deliverable: "Auto-computed daily attendance, with the same P/A/HD/WFH/Leave/WO status codes you already use."
+  },
+  {
+    id: "04",
+    title: "Activity monitoring",
+    phase: 1,
+    stack: "OS-level window APIs",
+    approach: [
+      "Agent polls the active application and window title every few seconds, batches it, and sends compressed summaries — not raw keystrokes.",
+      "Time is bucketed per app (e.g. 'Excel — 42 min', 'Chrome — 1h 10m') rather than a second-by-second log, to keep data light and reviewable.",
+      "This is the core input for the productivity analytics module later."
+    ],
+    deliverable: "Per-employee daily app usage breakdown in the dashboard."
+  },
+  {
+    id: "05",
+    title: "Website monitoring",
+    phase: 2,
+    stack: "Browser extension (Chrome/Edge/Firefox)",
+    approach: [
+      "A small browser extension (not the desktop agent) reads the active tab's domain and time spent — avoids deep OS-level network sniffing, which is heavier and riskier.",
+      "Only domain + duration is captured, not full URLs or page content, to keep this defensible from a privacy standpoint.",
+      "Rolls into the same activity dashboard as app usage."
+    ],
+    deliverable: "Domain-level browsing time report per employee, per day."
+  },
+  {
+    id: "06",
+    title: "Idle detection",
+    phase: 1,
+    stack: "OS input hooks",
+    approach: [
+      "Agent checks keyboard/mouse input at a set interval (e.g. every 60s). No activity beyond a threshold (e.g. 5 min) marks the period idle.",
+      "Idle time is subtracted from 'active working hours' in the daily report, giving a more honest productivity number than raw login-logout span."
+    ],
+    deliverable: "Active vs idle time split shown alongside attendance."
+  },
+  {
+    id: "07",
+    title: "Screenshot monitoring",
+    phase: 2,
+    stack: "Agent capture + compression + cloud upload",
+    approach: [
+      "Scheduled or randomized screenshots (interval configurable by admin, e.g. every 10 min) captured, compressed, and uploaded directly to cloud storage — never routed through the main database.",
+      "Employees see a visible indicator when a screenshot is taken, and this module ships with a clear internal policy notice — this is the most sensitive module and needs HR/legal sign-off before Phase 2 goes live.",
+      "Same evidence-review pattern as your existing Data Security Compliance Dashboard — server-side matching, not client-side."
+    ],
+    deliverable: "Screenshot timeline per employee, admin-only access with audit logging."
+  },
+  {
+    id: "08",
+    title: "Productivity analytics",
+    phase: 3,
+    stack: "Backend aggregation jobs (Celery)",
+    approach: [
+      "Scheduled jobs roll up app usage, website time, and idle time into daily/weekly/monthly productivity scores per employee and per team.",
+      "Categorize apps/sites as productive, neutral, or unproductive — admin-configurable list, not hardcoded, since 'productive' varies by role.",
+      "Charts reuse the same Chart.js pattern as your Storage Capacity Dashboard and Payment Management System."
+    ],
+    deliverable: "Trend charts and a productivity summary report, exportable to PDF/Excel."
+  },
+  {
+    id: "09",
+    title: "Admin & employee dashboards",
+    phase: 1,
+    stack: "React + Tailwind + Chart.js",
+    approach: [
+      "Two views on one codebase: admin sees all employees, filters by entity/team; employees see only their own attendance and activity.",
+      "Same role-based access pattern you already built into the Payment Management System (Admin, Approver, Data Entry, Viewer) — reused here as Admin, HR, Manager, Employee.",
+      "Built mobile-responsive from day one since managers will check this on the go."
+    ],
+    deliverable: "Live web dashboard, deployed on the same GitHub Pages + API pattern as your other internal apps."
+  },
+  {
+    id: "10",
+    title: "Reports & notifications",
+    phase: 2,
+    stack: "PDF/Excel export + email/webhook alerts",
+    approach: [
+      "One-click export of any dashboard view to PDF, Excel, or CSV — same libraries used in your existing HR reports.",
+      "Automated alerts for HR/managers: missed attendance, unusual idle patterns, low activity streaks — configurable thresholds, not hardcoded."
+    ],
+    deliverable: "Scheduled report emails + in-dashboard notification center."
+  },
+  {
+    id: "11",
+    title: "Role management & API",
+    phase: 1,
+    stack: "FastAPI + JWT + PostgreSQL",
+    approach: [
+      "REST API with JWT auth gates every endpoint by role — Admin, HR, Manager, Employee — same model as your Payment Management System.",
+      "All routes documented via FastAPI's built-in OpenAPI docs, so future integrations (HRMS, payroll) have a clean contract to build against."
+    ],
+    deliverable: "Versioned REST API, internal docs page for other teams to integrate against."
+  },
+  {
+    id: "12",
+    title: "Deployment & scale",
+    phase: 4,
+    stack: "Docker, Nginx, Hetzner/Oracle Cloud, Prometheus/Grafana",
+    approach: [
+      "Everything containerized with Docker Compose for staging, moving to a proper orchestrated setup once we're past pilot scale.",
+      "Nginx as reverse proxy + TLS termination. Prometheus/Grafana for uptime and load monitoring once we're managing 1,000+ agents.",
+      "Multi-tenant support and remote desktop/file transfer features are explicitly Phase 4 — not needed for the initial rollout."
+    ],
+    deliverable: "Production deployment runbook + monitoring dashboard for IT ops."
+  }
+];
+
+const grid = document.getElementById('grid');
+
+MODULES.forEach((m, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.tabIndex = 0;
+  card.setAttribute('role', 'button');
+  card.setAttribute('aria-expanded', 'false');
+  card.innerHTML = `
+    <div class="num">MOD ${m.id}</div>
+    <div class="title">${m.title}</div>
+    <span class="phase-badge badge-p${m.phase}">Phase ${m.phase}</span>
+    <span class="expand-hint">+</span>
+  `;
+
+  const detail = document.createElement('div');
+  detail.className = 'detail';
+  detail.innerHTML = `
+    <div class="detail-inner">
+      <h3>${m.title}</h3>
+      <div class="stack">${m.stack}</div>
+      <div class="block">
+        <div class="block-label">How we'll build it</div>
+        <ul>${m.approach.map(a => `<li>${a}</li>`).join('')}</ul>
+      </div>
+      <div class="block">
+        <div class="block-label">What ships</div>
+        <p>${m.deliverable}</p>
+      </div>
+    </div>
+  `;
+
+  function toggle(){
+    const isOpen = card.classList.contains('open');
+    card.classList.toggle('open', !isOpen);
+    detail.classList.toggle('open', !isOpen);
+    card.setAttribute('aria-expanded', String(!isOpen));
+    card.querySelector('.expand-hint').textContent = isOpen ? '+' : '\u2013';
+  }
+
+  card.addEventListener('click', toggle);
+  card.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      toggle();
+    }
+  });
+
+  grid.appendChild(card);
+  grid.appendChild(detail);
+});
+</script>
+
+</body>
+</html>
